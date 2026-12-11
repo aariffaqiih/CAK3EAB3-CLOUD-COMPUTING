@@ -22,7 +22,7 @@ roomsync-app/
 ```
 
 ## Protokol Komunikasi HTTP (Frontend <-> Backend)
-Frontend mengirim permintaan HTTP JSON (`fetch()`) ke endpoint Backend pada port HTTP (`80` / `8000`):
+Frontend mengirim permintaan HTTP JSON (`fetch()`) ke endpoint Backend pada port HTTP (`80` / `8080`):
 
 | Metode HTTP | Endpoint | Deskripsi | Entitas |
 |---|---|---|---|
@@ -40,4 +40,4 @@ Frontend mengirim permintaan HTTP JSON (`fetch()`) ke endpoint Backend pada port
 cd roomsync-app
 python backend/app.py
 ```
-Lalu buka browser ke `http://localhost:8000/` (atau sesuaikan port yang tampil pada terminal).
+Lalu buka browser ke `http://localhost:8080/` (atau sesuaikan port yang tampil pada terminal).
