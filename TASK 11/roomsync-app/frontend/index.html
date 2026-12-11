@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomSync — Campus Space &amp; Lab Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Subtle architectural hairline backdrop (Image 1 & 4 aesthetic) -->
+  <svg class="bg-geometry" viewBox="0 0 1440 900" fill="none" aria-hidden="true">
+    <circle cx="140" cy="120" r="240" stroke="#D5DAE2" stroke-width="1" />
+    <circle cx="1310" cy="210" r="310" stroke="#D5DAE2" stroke-width="1" />
+    <circle cx="240" cy="820" r="260" stroke="#D5DAE2" stroke-width="1" />
+    <circle cx="1220" cy="810" r="220" stroke="#D5DAE2" stroke-width="1" />
+    <line x1="0" y1="450" x2="1440" y2="450" stroke="#DFE3EA" stroke-width="0.75" />
+  </svg>
+
+  <div class="shell-wrap">
+    <div class="app-frame">
+      <!-- ATMOSPHERIC SLATE-MIST TOP BAND -->
+      <header class="atmo-header">
+        <div class="top-bar">
+          <div class="brand-group">
+            <button class="icon-circle" onclick="switchView('overview')" title="Overview" aria-label="Overview">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <circle cx="4.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="4.5" r="1.5"/>
+                <circle cx="4.5" cy="11.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/>
+              </svg>
+            </button>
+            <div class="brand-meta">
+              <span class="brand-title">RoomSync</span>
+              <span class="brand-tag">TELKOM UNIV &middot; AWS AP-SOUTHEAST-2</span>
+            </div>
+          </div>
+
+          <nav class="seg-nav" aria-label="Primary Navigation">
+            <button class="seg-btn active" data-view="overview">OVERVIEW</button>
+            <button class="seg-btn" data-view="rooms">ROOMS</button>
+            <button class="seg-btn" data-view="bookings">BOOKINGS</button>
+            <button class="seg-btn" data-view="directory">DIRECTORY</button>
+          </nav>
+
+          <div class="profile-pill">
+            <span class="avatar-dot" id="activeUserInitial">A</span>
+            <select id="activeUserSelect" class="profile-select" aria-label="Active User"></select>
+          </div>
+        </div>
+
+        <!-- HERO METRIC & PRIMARY OBSIDIAN ACTIONS -->
+        <div class="hero-strip">
+          <div class="hero-left">
+            <div class="micro-label light-label">ACTIVE CAMPUS CAPACITY</div>
+            <div class="hero-figure">
+              <span id="heroActiveSeats">185</span><span class="hero-fraction">/<span id="heroTotalSeats">197</span></span>
+              <span class="hero-unit">seats available &middot; <span id="heroTotalRoomsText">4 of 5 rooms active</span></span>
+            </div>
+            <div class="hero-subline">
+              <span class="live-dot"></span>
+              <span id="heroNodeHost">ip-10-0-8-189.ap-southeast-2.compute.internal</span>
+              <span>&middot;</span>
+              <span>In-Memory JSON/Dict Store</span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button class="pill-btn pill-dark" onclick="openBookingModal()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+              BOOK ROOM
+            </button>
+            <button class="pill-btn pill-stone" onclick="openRoomModal()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+              ADD ROOM
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN BODY -->
+      <main class="content-area">
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- VIEW 1: ARCHITECTURAL BENTO OVERVIEW -->
+        <section id="view-overview" class="view-section active">
+          <div class="bento-layout">
+            <!-- LEFT PRIMARY COLUMN -->
+            <div class="bento-col-main">
+              <!-- Card A: Hairline Spectrum Utilization Chart (Image 1 Overview) -->
+              <article class="surface-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Overview</h2>
+                    <div class="micro-label">ROOM CAPACITY &amp; RESERVATION SPECTRUM</div>
+                  </div>
+                  <button class="ghost-pill" onclick="switchView('rooms')">MANAGE ROOMS</button>
+                </div>
+
+                <div class="spectrum-wrap">
+                  <div id="spectrumCallout" class="spectrum-callout">
+                    <span class="callout-val" id="specVal">40 seats</span>
+                    <span class="callout-sub" id="specSub">Lab Cloud A-204 &middot; TULT Fl. 2</span>
+                  </div>
+                  <div id="spectrumBars" class="spectrum-bars" role="img" aria-label="Room capacity hairline bar chart"></div>
+                  <div id="spectrumLabels" class="spectrum-labels"></div>
+                </div>
+              </article>
+
+              <!-- Card B: Live Multi-Entity Room Availability Explorer -->
+              <article class="surface-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Available Spaces</h2>
+                    <div class="micro-label">MULTI-ENTITY FILTER &middot; ROOMS + BOOKINGS</div>
+                  </div>
+                  <span class="meta-chip" id="availCountChip">Checking...</span>
+                </div>
+
+                <form id="filterForm" class="filter-strip">
+                  <div class="filter-row-top">
+                    <input type="text" id="filterQuery" placeholder="Search room or building (TULT, GKU, Lab)..." />
+                    <input type="number" id="filterCap" min="0" value="10" placeholder="Min seats" />
+                  </div>
+                  <div class="filter-row-bot">
+                    <input type="date" id="filterDate" value="2026-11-25" />
+                    <input type="time" id="filterStart" value="10:00" />
+                    <input type="time" id="filterEnd" value="12:00" />
+                    <button type="submit" class="pill-btn pill-dark pill-sm">CHECK</button>
+                  </div>
+                </form>
+
+                <div id="roomsGrid" class="room-bento-grid"></div>
+              </article>
+            </div>
+
+            <!-- RIGHT SECONDARY COLUMN -->
+            <div class="bento-col-side">
+              <!-- 2x2 Tactile Ceramic KPI Bento (Image 1 SPEND/SAVE/INVEST/BORROW) -->
+              <div class="kpi-bento-grid">
+                <div class="metric-tile tile-ice" onclick="switchView('rooms')">
+                  <div class="tile-top">
+                    <span class="micro-label">ROOMS</span>
+                    <span class="tile-icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M9 8h.01M15 8h.01M9 12h.01M15 12h.01"/></svg>
+                    </span>
+                  </div>
+                  <div class="tile-val" id="kpiTotalRooms">-</div>
+                  <div class="tile-sub" id="kpiActiveRooms">-</div>
+                </div>
+
+                <div class="metric-tile tile-sage" onclick="switchView('bookings')">
+                  <div class="tile-top">
+                    <span class="micro-label">BOOKINGS</span>
+                    <span class="tile-icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    </span>
+                  </div>
+                  <div class="tile-val" id="kpiTotalBookings">-</div>
+                  <div class="tile-sub" id="kpiBookingBreakdown">-</div>
+                </div>
+
+                <div class="metric-tile tile-sand" onclick="switchView('directory')">
+                  <div class="tile-top">
+                    <span class="micro-label">DIRECTORY</span>
+                    <span class="tile-icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                    </span>
+                  </div>
+                  <div class="tile-val" id="kpiTotalUsers">-</div>
+                  <div class="tile-sub" id="kpiUserBreakdown">TEAM MEMBERS</div>
+                </div>
+
+                <div class="metric-tile tile-mist">
+                  <div class="tile-top">
+                    <span class="micro-label">CLOUD NODE</span>
+                    <span class="tile-icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                    </span>
+                  </div>
+                  <div class="tile-val">EC2</div>
+                  <div class="tile-sub" id="kpiHostShort">SYDNEY &middot; LIVE</div>
+                </div>
+              </div>
+
+              <!-- Schedule Activity Feed (Image 1 Transactions Feed) -->
+              <article class="surface-card feed-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Schedule</h2>
+                    <div class="micro-label">UPCOMING RESERVATIONS</div>
+                  </div>
+                  <button class="ghost-pill" onclick="switchView('bookings')">VIEW ALL</button>
+                </div>
+
+                <div class="feed-group-label">&bull; ACTIVE RESERVATIONS</div>
+                <div id="overviewFeed" class="feed-list"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ROOMS CRUD MANAGER -->
+        <section id="view-rooms" class="view-section">
+          <article class="surface-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Campus Rooms &amp; Labs</h2>
+                <div class="micro-label">ENTITY: ROOMS &middot; ENDPOINT /API/ROOMS</div>
+              </div>
+              <button class="pill-btn pill-dark pill-sm" onclick="openRoomModal()">+ ADD ROOM</button>
+            </div>
+            <div class="table-wrap">
+              <table class="minimal-table">
+                <thead>
+                  <tr>
+                    <th>CODE</th>
+                    <th>ROOM NAME</th>
+                    <th>BUILDING</th>
+                    <th>CAPACITY</th>
+                    <th>FACILITIES</th>
+                    <th>STATUS</th>
+                    <th class="col-right">ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="roomsAdminBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 3: BOOKINGS LEDGER & APPROVALS -->
+        <section id="view-bookings" class="view-section">
+          <article class="surface-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Bookings Ledger</h2>
+                <div class="micro-label">JOINED MULTI-ENTITY &middot; USERS + ROOMS + BOOKINGS</div>
+              </div>
+              <div class="header-controls">
+                <div class="mini-seg" id="statusFilterGroup">
+                  <button class="mini-seg-btn active" data-status="all">ALL</button>
+                  <button class="mini-seg-btn" data-status="confirmed">CONFIRMED</button>
+                  <button class="mini-seg-btn" data-status="pending">PENDING</button>
+                  <button class="mini-seg-btn" data-status="rejected">REJECTED</button>
+                </div>
+                <button class="pill-btn pill-dark pill-sm" onclick="openBookingModal()">+ NEW BOOKING</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="minimal-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>REQUESTER</th>
+                    <th>SPACE</th>
+                    <th>DATE &amp; SLOT</th>
+                    <th>SEATS</th>
+                    <th>PURPOSE</th>
+                    <th>STATUS</th>
+                    <th class="col-right">ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingsTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 4: DIRECTORY / USERS CRUD -->
+        <section id="view-directory" class="view-section">
+          <article class="surface-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Campus Directory</h2>
+                <div class="micro-label">ENTITY: USERS &middot; ENDPOINT /API/USERS</div>
+              </div>
+              <button class="pill-btn pill-dark pill-sm" onclick="openUserModal()">+ ADD USER</button>
+            </div>
+            <div class="table-wrap">
+              <table class="minimal-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>MEMBER</th>
+                    <th>EMAIL</th>
+                    <th>ROLE</th>
+                    <th>DEPARTMENT / NIM</th>
+                    <th class="col-right">ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="usersAdminBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <!-- MINIMAL FOOTER & FLOATING DOCK -->
+      <footer class="frame-footer">
+        <span class="micro-label">ROOMSYNC &middot; CAK3EAB3 KOMPUTASI AWAN &middot; UNIVERSITAS TELKOM</span>
+        <div class="bottom-dock" aria-label="Quick Dock">
+          <button class="dock-btn active" data-view="overview" title="Overview">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            <span class="dock-label">OVERVIEW</span>
+          </button>
+          <button class="dock-btn" data-view="rooms" title="Rooms">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4"/></svg>
+            <span class="dock-label">ROOMS</span>
+          </button>
+          <button class="dock-btn" data-view="bookings" title="Bookings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+            <span class="dock-label">BOOKINGS</span>
+          </button>
+          <button class="dock-btn" data-view="directory" title="Directory">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            <span class="dock-label">DIRECTORY</span>
+          </button>
+        </div>
+        <span class="micro-label" id="footerNode">AWS EC2 &middot; JSON/DICT</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL: BOOKING -->
+  <div id="bookingModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <div>
+          <div class="micro-label">RESERVATION FORM</div>
+          <h3 id="bookingModalTitle">Book a Space</h3>
+        </div>
+        <button class="icon-close" onclick="closeModal('bookingModal')">&times;</button>
+      </div>
+      <form id="bookingForm" class="modal-body">
+        <input type="hidden" id="bookingId" />
+        <div class="field-grid">
+          <div class="field"><label>USER</label><select id="bookingUserId" required></select></div>
+          <div class="field"><label>ROOM</label><select id="bookingRoomId" required></select></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>DATE</label><input type="date" id="bookingDate" required /></div>
+          <div class="field"><label>ATTENDEES</label><input type="number" id="bookingAttendees" min="1" value="20" required /></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>START TIME</label><input type="time" id="bookingStart" value="10:00" required /></div>
+          <div class="field"><label>END TIME</label><input type="time" id="bookingEnd" value="12:00" required /></div>
+        </div>
+        <div class="field"><label>PURPOSE / ACTIVITY</label><input type="text" id="bookingPurpose" placeholder="e.g., Cloud Computing Group Practicum" required /></div>
+        <div class="modal-foot">
+          <button type="button" class="pill-btn pill-stone pill-sm" onclick="closeModal('bookingModal')">CANCEL</button>
+          <button type="submit" class="pill-btn pill-dark pill-sm">CONFIRM RESERVATION</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ROOM -->
+  <div id="roomModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <div>
+          <div class="micro-label">SPACE SPECIFICATION</div>
+          <h3 id="roomModalTitle">Add Campus Room</h3>
+        </div>
+        <button class="icon-close" onclick="closeModal('roomModal')">&times;</button>
+      </div>
+      <form id="roomForm" class="modal-body">
+        <input type="hidden" id="roomId" />
+        <div class="field-grid">
+          <div class="field"><label>ROOM NAME</label><input type="text" id="roomName" placeholder="e.g., Lab Cloud B-301" required /></div>
+          <div class="field"><label>BUILDING &amp; FLOOR</label><input type="text" id="roomBuilding" placeholder="e.g., TULT Fl. 3" required /></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>CAPACITY</label><input type="number" id="roomCapacity" min="1" value="35" required /></div>
+          <div class="field"><label>STATUS</label><select id="roomStatus"><option value="active">Active</option><option value="maintenance">Maintenance</option></select></div>
+        </div>
+        <div class="field"><label>FACILITIES (COMMA-SEPARATED)</label><input type="text" id="roomFacilities" placeholder="Projector, Workstations, Gigabit LAN" /></div>
+        <div class="modal-foot">
+          <button type="button" class="pill-btn pill-stone pill-sm" onclick="closeModal('roomModal')">CANCEL</button>
+          <button type="submit" class="pill-btn pill-dark pill-sm">SAVE ROOM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: USER -->
+  <div id="userModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <div>
+          <div class="micro-label">DIRECTORY MEMBER</div>
+          <h3 id="userModalTitle">Add Campus User</h3>
+        </div>
+        <button class="icon-close" onclick="closeModal('userModal')">&times;</button>
+      </div>
+      <form id="userForm" class="modal-body">
+        <input type="hidden" id="userId" />
+        <div class="field"><label>FULL NAME</label><input type="text" id="userName" placeholder="Full name" required /></div>
+        <div class="field"><label>CAMPUS EMAIL</label><input type="email" id="userEmail" placeholder="name@student.telkomuniversity.ac.id" required /></div>
+        <div class="field-grid">
+          <div class="field"><label>ROLE</label><select id="userRole"><option value="student">Student</option><option value="lecturer">Lecturer</option><option value="admin">Admin</option></select></div>
+          <div class="field"><label>DEPARTMENT / NIM</label><input type="text" id="userDept" value="Informatics (IF)" required /></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="pill-btn pill-stone pill-sm" onclick="closeModal('userModal')">CANCEL</button>
+          <button type="submit" class="pill-btn pill-dark pill-sm">SAVE MEMBER</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
