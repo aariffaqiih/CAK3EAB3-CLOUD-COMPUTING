@@ -1,0 +1,15 @@
+{
+  "name": "roomsync-frontend",
+  "version": "1.3.0",
+  "description": "RoomSync frontend adopting Twelve-Factor Codebase, Dependencies, and Development Configuration",
+  "private": true,
+  "scripts": {
+    "check": "node --check app.js",
+    "dev": "python ../backend/app.py"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

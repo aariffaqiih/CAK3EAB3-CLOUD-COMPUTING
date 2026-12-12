@@ -1,0 +1,18 @@
+# Python virtual environments & cache (Factor II: isolate, never commit)
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables & secrets (Factor III: Config stored outside codebase)
+.env
+.env.local
+.env.*.local
+
+# Frontend Node artifacts
+frontend/node_modules/
+node_modules/
+.DS_Store
+Thumbs.db
