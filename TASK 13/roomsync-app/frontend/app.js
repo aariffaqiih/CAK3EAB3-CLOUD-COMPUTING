@@ -108,7 +108,7 @@ async function refreshAll() {
   document.getElementById("heroActiveSeats").textContent = activeSeats;
   document.getElementById("heroTotalSeats").textContent = totalSeats;
   document.getElementById("heroTotalRoomsText").textContent = `${dash.active_rooms} of ${dash.total_rooms} rooms active`;
-  document.getElementById("heroNodeHost").textContent = `${dash.host}:${cfg.port}`;
+  document.getElementById("heroNodeHost").textContent = `${cfg.host}:${cfg.port}`;
   document.getElementById("kpiHostShort").textContent = `PORT ${cfg.port} · ${cfg.log_level || "DEBUG"}`;
 
   document.getElementById("kpiTotalRooms").textContent = dash.total_rooms;

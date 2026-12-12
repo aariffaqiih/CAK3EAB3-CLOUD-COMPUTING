@@ -4,12 +4,13 @@
   "description": "RoomSync frontend adopting Twelve-Factor Codebase, Dependencies, and Development Configuration",
   "private": true,
   "scripts": {
-    "check": "node --check app.js",
+    "check": "node scripts/check-env.js",
     "dev": "python ../backend/app.py"
   },
   "engines": {
     "node": ">=18.0.0"
   },
-  "dependencies": {},
-  "devDependencies": {}
+  "dependencies": {
+    "dotenv": "16.4.7"
+  }
 }
